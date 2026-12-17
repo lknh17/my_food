@@ -26,6 +26,30 @@ npm run build
 npm run preview
 ```
 
+### 离线研发检查
+
+`npm test` 使用 Node 内置测试运行器直接加载 TypeScript 源文件，需
+Node **22.18+ 或 24+**（原生类型擦除支持）；无需安装测试框架或项目依赖。
+测试只使用合成字符串，不启动浏览器、不访问网络、不读取个人打卡记录。
+当前覆盖 `publicPath` 的根路径回退、斜杠归一化、HTTP/data URL 保留及查询串；
+不覆盖 Vite 注入的子路径 `BASE_URL`、地图服务或 UI。
+
+```bash
+npm test
+npm run typecheck  # 复用 build 的 tsc --noEmit，需要已安装锁文件依赖
+npm run build      # 原有完整验收：类型检查通过后才构建
+```
+
+全新环境没有 `node_modules` 时，类型检查和构建会因缺少 `tsc` 失败，
+不能把独立合成测试通过视为完整构建通过。需要完整构建时，可在允许安装依赖的
+环境使用 `npm ci --ignore-scripts --no-audit --no-fund` 复用 `package-lock.json`，
+不升级依赖；禁用安装脚本后的构建可用性仍需实测。离线安装还需要完整的 npm 缓存。
+
+Cloud 和本地采用相同命令，但依赖缓存、Node 版本和服务可达性可能不同。
+`dev` 默认端口为 5196，`preview` 默认端口为 4176；两者的瓦片中间件
+可能访问外部地图服务并写入 `public/tiles-cache`。下列图片抓取及内容生成脚本
+也会联网或覆盖文件，不属于离线检查。无外部服务授权时仅运行上述合成测试和静态检查。
+
 ### 美食图片抓取
 
 ```bash
